@@ -2,8 +2,9 @@ $ErrorActionPreference='Stop'
 $ProgressPreference='SilentlyContinue'
 if (Get-Command maskotto -ErrorAction SilentlyContinue) { throw 'Expected a clean runner.' }
 # Use the official Scoop CLI with its normal package, bucket and shim directories.
-git clone -q --depth 1 https://github.com/ScoopInstaller/Scoop "$home/scoop/apps/scoop/current"
-$env:PATH="$home/scoop/apps/scoop/current/bin;$home/scoop/shims;$env:PATH"
+git clone -q --depth 1 https://github.com/ScoopInstaller/Install "$env:RUNNER_TEMP/scoop-install"
+& "$env:RUNNER_TEMP/scoop-install/install.ps1" -RunAsAdmin
+$env:PATH="$home/scoop/shims;$env:PATH"
 scoop bucket add bidrock https://github.com/bidrock/scoop-bucket
 scoop install maskotto
 if ((maskotto --version) -notmatch '^maskotto \d+\.\d+\.\d+$') { throw 'Package shim failed.' }
