@@ -11,6 +11,19 @@ if ((maskotto --version) -notmatch '^maskotto \d+\.\d+\.\d+$') { throw 'Package 
 scoop update maskotto
 $script=(Join-Path (scoop prefix maskotto) 'maskotto.ps1')
 $testHome=Join-Path $env:RUNNER_TEMP (New-Guid).Guid; mkdir $testHome | Out-Null
+# The real production endpoint must return a pending approval to the installed client.
+& {
+  Set-Variable HOME -Scope Local -Force -Value $testHome
+  function Invoke-RestMethod {param($Uri,$Method,$Headers,$Body,$ContentType,$MaximumRedirection,$TimeoutSec)
+    if ($Uri -ne 'https://maskotto.bidrock.io/workspace-api/setup/ready') { throw 'Unexpected endpoint.' }
+    $reply=Microsoft.PowerShell.Utility\Invoke-RestMethod @PSBoundParameters
+    if ($reply.status -ne 'pending') {throw 'Expected pending browser approval.'}; $reply
+  }
+  function Start-Process {param($FilePath) if ($FilePath -match '^https://maskotto\.bidrock\.io/workspace#connect=claude-desktop\.[a-f0-9]{64}$') {Set-Content "$testHome/pending" 'ok'; throw 'Stopped before consent.'} }
+  function Start-Sleep {throw 'Test stopped before browser approval.'}
+  & $script setup claude-desktop
+  if (!(Test-Path "$testHome/pending")) {throw 'Did not reach production browser approval.'}
+}
 # Isolate files; fake only network responses and human prompts for the profile/revert test.
 & {
   Set-Variable HOME -Scope Local -Force -Value $testHome
