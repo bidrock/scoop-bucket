@@ -31,13 +31,13 @@ $testHome=Join-Path $env:RUNNER_TEMP (New-Guid).Guid; mkdir $testHome | Out-Null
   function Invoke-RestMethod { param($Uri,$Method,$Headers,$Body,$ContentType,$MaximumRedirection,$TimeoutSec)
     switch -Wildcard ($Uri) {
       '*/setup/ready' { return @{status='approved';desktopModels=@('claude-test-1')} }
-      '*/setup/redeem' {return @{key=$key}}
+      '*/setup/redeem' {return @{key=('mko_'+('1'*64))}}
       '*/setup/check' {return @{ok=$true}}
       '*/v1/models*' {return @{data=@(@{id='claude-test-1'})}}
       default {throw 'Unexpected request.'}
     }
   }
-  function Read-Host {param($Prompt,[switch]$AsSecureString) ConvertTo-SecureString $token -AsPlainText -Force}
+  function Read-Host {param($Prompt,[switch]$AsSecureString) ConvertTo-SecureString 'sk-ant-oat-test-only-not-a-real-credential' -AsPlainText -Force}
   & $script setup claude-desktop
   if ($LASTEXITCODE) {throw 'Desktop setup failed.'}
   $path="$testHome/.maskotto/claude-desktop-gateway.json"; $profile=Get-Content -Raw $path | ConvertFrom-Json
