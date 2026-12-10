@@ -1,9 +1,9 @@
 {
-    "version": "0.4.2",
+    "version": "0.4.3",
     "description": "Connect coding apps to a Maskotto workspace",
     "homepage": "https://maskotto.bidrock.io",
     "license": "Proprietary",
-    "url": "https://github.com/bidrock/scoop-bucket/releases/download/v0.4.2/maskotto-0.4.2-windows.zip",
-    "hash": "fdd65715ebeef7d6f7aff1a312e85c11876bd2516bef3f385537ae96561e0244",
+    "url": "https://github.com/bidrock/scoop-bucket/releases/download/v0.4.3/maskotto-0.4.3-windows.zip",
+    "hash": "e1e8984e9cce9a3c1ea7b771b27d54a366dc5d3254118fb20d374ae3a6aa00dd",
     "bin": "maskotto.ps1"
 }
