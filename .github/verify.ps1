@@ -41,7 +41,7 @@ $testHome=Join-Path $env:RUNNER_TEMP (New-Guid).Guid; mkdir $testHome | Out-Null
   & $script setup claude-desktop
   if ($LASTEXITCODE) {throw 'Desktop setup failed.'}
   $path="$testHome/.maskotto/claude-desktop-gateway.json"; $profile=Get-Content -Raw $path | ConvertFrom-Json
-  if ($profile.inferenceGatewayApiKey -cne $token -or $profile.inferenceCustomHeaders.'X-Maskotto-Key' -cne $key -or $profile.inferenceModels[0] -cne 'claude-test-1') {throw 'Wrong generated profile.'}
+  if ($profile.inferenceGatewayApiKey -cne $token -or $profile.inferenceCustomHeaders.'X-Maskotto-Key' -cne $key -or !$profile.modelDiscoveryEnabled -or $profile.PSObject.Properties["inferenceModels"]) {throw 'Wrong generated profile.'}
   & $script setup claude-desktop; if ($LASTEXITCODE) {throw 'Repeat setup failed.'}
   & $script revert claude-desktop; if ($LASTEXITCODE -or (Test-Path $path)) {throw 'Revert failed.'}
 }
